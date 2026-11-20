@@ -8,8 +8,8 @@
 <style>
 :root{--bg:#F4F3EF;--card:#FFFFFF;--ink:#16171A;--ink2:#5C5E64;--line:rgba(22,23,26,.10);--acc:#2C5BD3;--ok:#2F7A3E;--bad:#B3261E}
 :root.dark{--bg:#121315;--card:#1C1D20;--ink:#ECEAE4;--ink2:#A3A29C;--line:rgba(236,234,228,.10);--acc:#7FA2FF;--ok:#8FD19A;--bad:#F2958A}
-:root.brand{--acc:#9A5B2E}
-:root.brand.dark{--acc:#E2A574}
+.brandv{--acc:#9A5B2E}
+:root.dark .brandv{--acc:#E2A574}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{padding:18px 16px 40px;max-width:520px;margin:0 auto}
@@ -25,40 +25,24 @@ h1{font-size:26px;line-height:1.15;margin:4px 0 4px;font-weight:700;letter-spaci
 button{display:block;width:100%;margin:0 0 10px;padding:14px 16px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 16px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}
 button.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 button small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:4px}
+.label{font-size:13px;font-weight:600;color:var(--ink2);margin:18px 0 8px}
 #log{font:12.5px/1.5 ui-monospace,Menlo,monospace;color:var(--ink2);white-space:pre-wrap;margin:0}
 </style>
 </head>
 <body>
-<main>
-  <h1 id="title">Проверка связки</h1>
-  <p class="sub" id="sub"></p>
-
-  <div class="card">
-    <h2>Что дошло до этого мини-приложения</h2>
-    <div id="got"></div>
-  </div>
-
-  <div id="actions"></div>
-
-  <div class="card">
-    <h2>Журнал</h2>
-    <pre id="log"></pre>
-  </div>
-</main>
+<main id="app"></main>
 <script>
 (function(){
+  // Имена ботов — в самой странице. В адресе из BotFather они на iPhone не доходили (21.11):
+  // «Пассаж» открывал t.me/?startapp=… и уводил на сайт telegram.org.
+  var HUB = 'passazh_test_bot', BRAND = 'trytest1122_bot';
   var tg = window.Telegram && Telegram.WebApp;
   var q = new URLSearchParams(location.search);
-  var mode = q.get('app') === 'brand' ? 'brand' : 'hub';
-  var hub = q.get('hub') || '';
-  var brand = q.get('brand') || '';
-  var root = document.documentElement;
-  if (mode === 'brand') root.classList.add('brand');
-  if (tg && tg.colorScheme === 'dark') root.classList.add('dark');
+  var mode = (location.pathname.indexOf('/brand') >= 0 || q.get('app') === 'brand') ? 'brand' : 'hub';
+  if (tg && tg.colorScheme === 'dark') document.documentElement.classList.add('dark');
 
-  var logEl = document.getElementById('log');
-  function log(s){ var t = new Date(); logEl.textContent = t.toLocaleTimeString('ru-RU') + '  ' + s + '\n' + logEl.textContent; }
-
+  var logs = [];
+  function log(s){ logs.unshift(new Date().toLocaleTimeString('ru-RU') + '  ' + s); var el = document.getElementById('log'); if (el) el.textContent = logs.join('\n'); }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function row(k, v, cls){ return '<div class="row"><span>' + k + '</span><span class="' + (cls||'') + '">' + v + '</span></div>'; }
 
@@ -72,75 +56,99 @@ button small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top
     });
     return out;
   }
-
   var unsafe = (tg && tg.initDataUnsafe) || {};
   var user = unsafe.user || {};
   var sp = unsafe.start_param || q.get('tgWebAppStartParam') || q.get('start') || '';
   var st = parseStart(sp);
+  var openedAt = new Date().toLocaleTimeString('ru-RU');
 
-  document.getElementById('title').textContent = mode === 'brand' ? 'Магазин «Луна» — тест' : '«Пассаж» — тест';
-  document.getElementById('sub').textContent = mode === 'brand'
-    ? 'Это мини-приложение другого бота: магазин бренда. Сверху слева должна быть стрелка назад.'
-    : 'Главное приложение сети. Отсюда открываем магазин бренда.';
-
-  var got = '';
-  got += row('Кто открыл', user.id ? esc((user.first_name || '') + ' · ' + user.id) : 'не видно', user.id ? 'yes' : 'no');
-  got += row('Параметр запуска', sp ? esc(sp) : 'пусто');
-  if (mode === 'brand') {
-    got += row('Вещь', st.item ? '№ ' + esc(st.item) : 'не дошла', st.item ? 'yes' : 'no');
-    got += row('Откуда пришёл', st.src ? esc(st.src) : 'не дошло', st.src ? 'yes' : 'no');
-    got += row('Кто привёл', st.ref ? esc(st.ref) : 'не дошло', st.ref ? 'yes' : 'no');
-  } else if (st.back) {
-    got += row('Вернулся из магазина', esc(st.back), 'yes');
-  }
-  got += row('Платформа', tg ? esc(tg.platform) + ' · API ' + esc(tg.version) : 'не Telegram', tg ? '' : 'no');
-  got += row('Где открыто', esc(unsafe.chat_type || '—'));
-  got += row('Открыто в', new Date().toLocaleTimeString('ru-RU'));
-  document.getElementById('got').innerHTML = got;
-
-  var actions = document.getElementById('actions');
-  function btn(label, hint, fn, ghost){
-    var b = document.createElement('button');
-    if (ghost) b.className = 'ghost';
-    b.innerHTML = esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '');
-    b.onclick = function(){ try { fn(); } catch(e){ log('ошибка: ' + e.message); } };
-    actions.appendChild(b);
-  }
   function open(url){ log('открываю ' + url); tg.openTelegramLink(url); }
   function askWrite(who){
     if (!tg.requestWriteAccess) { log('requestWriteAccess нет в этой версии Telegram'); return; }
     tg.requestWriteAccess(function(ok){ log(who + ': разрешение писать — ' + (ok ? 'ДА' : 'нет')); });
   }
-
-  if (!tg || !tg.initData) {
-    log('Страница открыта не из Telegram: кнопки работают только внутри Telegram.');
+  var backHandler = null;
+  function setBack(fn){
+    if (!tg || !tg.BackButton) return;
+    if (backHandler) tg.BackButton.offClick(backHandler);
+    backHandler = fn;
+    if (fn) { tg.BackButton.onClick(fn); tg.BackButton.show(); } else { tg.BackButton.hide(); }
   }
 
-  if (mode === 'hub') {
-    btn('Открыть магазин «Луна» на вещи № 42', 'Главная проверка: одно нажатие, вещь и метки должны дойти', function(){
-      open('https://t.me/' + brand + '?startapp=i42-spassazh-r777');
+  function render(title, sub, gotHtml, buttons, brandColors){
+    var html = '<div class="' + (brandColors ? 'brandv' : '') + '"><h1>' + esc(title) + '</h1><p class="sub">' + esc(sub) + '</p>';
+    html += '<div class="card"><h2>Что дошло до этого экрана</h2>' + gotHtml + '</div><div id="actions"></div>';
+    html += '<div class="card"><h2>Журнал</h2><pre id="log"></pre></div></div>';
+    document.getElementById('app').innerHTML = html;
+    var box = document.getElementById('actions');
+    buttons.forEach(function(b){
+      if (b.label) { var l = document.createElement('div'); l.className = 'label'; l.textContent = b.label; box.appendChild(l); return; }
+      var el = document.createElement('button');
+      if (b.ghost) el.className = 'ghost';
+      el.innerHTML = esc(b.t) + (b.h ? '<small>' + esc(b.h) + '</small>' : '');
+      el.onclick = function(){ try { b.fn(); } catch(e){ log('ошибка: ' + e.message); } };
+      box.appendChild(el);
     });
-    btn('То же, половиной экрана', 'Магазин поверх «Пассажа», режим compact', function(){
-      open('https://t.me/' + brand + '?startapp=i42-spassazh-r777&mode=compact');
-    }, true);
-    btn('Запасной путь: чат магазина', 'Если главная кнопка не сработает: чат бота с кнопкой «Открыть магазин»', function(){
-      open('https://t.me/' + brand + '?start=i42');
-    }, true);
-    btn('Разрешить «Пассажу» писать мне', 'Так «Пассаж» будет присылать статусы заказов', function(){ askWrite('«Пассаж»'); }, true);
-  } else {
-    if (tg && tg.BackButton) {
-      tg.BackButton.show();
-      tg.BackButton.onClick(function(){ open('https://t.me/' + hub + '?startapp=bluna'); });
-    }
-    btn('‹ Пассаж — ссылкой', 'Открывает «Пассаж» заново, с меткой «вернулся из Луны»', function(){
-      open('https://t.me/' + hub + '?startapp=bluna');
-    });
-    btn('‹ Пассаж — закрыть магазин', 'Проверяем, остался ли «Пассаж» открытым под магазином', function(){
-      log('закрываю магазин'); tg.close();
-    }, true);
-    btn('Разрешить магазину писать мне', 'Нужно, только если статусы будет слать бот бренда', function(){ askWrite('Магазин'); }, true);
+    log('экран: ' + title);
+    window.scrollTo(0, 0);
   }
 
+  function baseRows(){
+    return row('Кто открыл', user.id ? esc((user.first_name || '') + ' · ' + user.id) : 'не видно', user.id ? 'yes' : 'no')
+      + row('Параметр запуска', sp ? esc(sp) : 'пусто');
+  }
+  function tailRows(){
+    return row('Платформа', tg ? esc(tg.platform) + ' · API ' + esc(tg.version) : 'не Telegram', tg ? '' : 'no')
+      + row('Адрес страницы', esc(location.pathname + location.search) || '—')
+      + row('Открыто в', openedAt);
+  }
+
+  function hubScreen(){
+    setBack(null);
+    var got = baseRows() + (st.back ? row('Вернулся из магазина', esc(st.back), 'yes') : '') + tailRows();
+    render('«Пассаж» — тест', 'Главное приложение сети. Сравни два варианта магазина бренда.', got, [
+      {label: 'Вариант 1 — магазин в боте бренда'},
+      {t: 'Перейти в бота «Луны», вещь № 42', h: 'Другой бот. В первый раз Telegram спросит «Запустить»', fn: function(){
+        open('https://t.me/' + BRAND + '?startapp=i42-spassazh-r777'); }},
+      {label: 'Вариант 2 — магазин внутри «Пассажа»'},
+      {t: 'Открыть «Луну» внутри «Пассажа», вещь № 42', h: 'Тот же бот, без перехода. Окна «Запустить» быть не должно', fn: function(){
+        innerBrandScreen(); }},
+      {label: 'Другое'},
+      {t: 'Запасной путь: чат магазина', h: 'Чат бота «Луны» с кнопкой «Открыть магазин»', ghost: true, fn: function(){
+        open('https://t.me/' + BRAND + '?start=i42-spassazh-r777'); }},
+      {t: 'Разрешить «Пассажу» писать мне', h: 'Так «Пассаж» будет присылать статусы заказов', ghost: true, fn: function(){ askWrite('«Пассаж»'); }}
+    ], false);
+  }
+
+  function innerBrandScreen(){
+    setBack(function(){ hubScreen(); });
+    var got = row('Вещь', '№ 42', 'yes') + row('Откуда пришёл', 'passazh', 'yes') + row('Кто привёл', '777', 'yes')
+      + row('Где открыто', 'внутри «Пассажа»', 'yes');
+    render('Магазин «Луна» — внутри «Пассажа»', 'Это экран самого «Пассажа» в цветах бренда. Стрелка сверху слева вернёт к списку.', got, [
+      {t: '‹ Пассаж', h: 'То же, что стрелка назад', fn: function(){ hubScreen(); }}
+    ], true);
+  }
+
+  function brandScreen(){
+    setBack(null); // корень магазина: стрелки нет, сверху родной крестик Telegram
+    var fromHub = st.src === 'passazh';
+    var got = baseRows()
+      + row('Вещь', st.item ? '№ ' + esc(st.item) : 'не дошла', st.item ? 'yes' : 'no')
+      + row('Откуда пришёл', st.src ? esc(st.src) : 'не дошло', st.src ? 'yes' : 'no')
+      + row('Кто привёл', st.ref ? esc(st.ref) : 'не дошло', st.ref ? 'yes' : 'no')
+      + tailRows();
+    var buttons = fromHub ? [
+      {t: '‹ Вернуться в «Пассаж»', h: '«Пассаж» лежит под магазином: просто закрываем магазин', fn: function(){ log('закрываю магазин'); tg.close(); }}
+    ] : [
+      {t: 'Все магазины — в «Пассаже»', h: 'Сюда пришли не из «Пассажа»: открываем его ссылкой', fn: function(){
+        open('https://t.me/' + HUB + '?startapp=bluna'); }}
+    ];
+    buttons.push({t: 'Разрешить магазину писать мне', h: 'Нужно, только если статусы будет слать бот бренда', ghost: true, fn: function(){ askWrite('Магазин'); }});
+    render('Магазин «Луна» — тест', 'Это мини-приложение другого бота: магазин бренда.', got, buttons, true);
+  }
+
+  if (mode === 'brand') brandScreen(); else hubScreen();
+  if (!tg || !tg.initData) log('Страница открыта не из Telegram: кнопки работают только внутри Telegram.');
   if (tg) {
     tg.ready();
     try { tg.expand(); } catch(e){}
