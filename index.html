@@ -75,7 +75,7 @@ button small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top
 
   var unsafe = (tg && tg.initDataUnsafe) || {};
   var user = unsafe.user || {};
-  var sp = unsafe.start_param || q.get('tgWebAppStartParam') || '';
+  var sp = unsafe.start_param || q.get('tgWebAppStartParam') || q.get('start') || '';
   var st = parseStart(sp);
 
   document.getElementById('title').textContent = mode === 'brand' ? 'Магазин «Луна» — тест' : '«Пассаж» — тест';
