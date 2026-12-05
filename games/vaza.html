@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Слепите вазу — игра мастерской «Глина»</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="g.css">
+<style>
+.app{background:#EFE7D8}
+.stage{flex:1;min-height:0;position:relative;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tip{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:14.5px;color:var(--ink2);padding:0 30px;line-height:1.35;pointer-events:none;transition:opacity .3s}
+.panel{position:absolute;left:10px;right:10px;bottom:10px;z-index:20;background:var(--card);border-radius:26px;padding:16px 16px 14px;box-shadow:0 14px 40px rgba(60,40,10,.2);animation:up .5s var(--ease) both}
+@keyframes up{from{transform:translateY(110%)}}
+.panel .ttl{margin-top:0;font-size:21px}
+.panel .sub{font-size:14px;margin-top:5px}
+.glz{display:flex;gap:9px;margin-top:11px;align-items:center}
+.glz span{font-size:12.5px;color:var(--ink2);margin-right:2px}
+.glz button{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(23,20,15,.14);transition:transform .2s var(--ease)}
+.glz button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink);transform:scale(1.06)}
+.row{display:flex;gap:8px}.row .btn{min-height:48px;font-size:14.5px;margin-top:10px}
+.panel .strip{margin:10px -16px 0;padding:0 16px 2px}.panel .mini{width:104px}.panel .mini .ph{height:104px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top"><div class="brand"><i></i>Глина · керамика</div><div class="brand" style="font-weight:500;font-family:inherit;font-size:12.5px;color:var(--ink2)">в «Пассаже»</div></div>
+  <div class="q"><h1>Слепите вазу</h1><p>На это уйдёт десять секунд. У Ани уходит четыре часа.</p></div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas><div class="tip" id="tip">Зажмите глину и держите. Палец ближе к центру — ваза уже, дальше — шире. Отпустите, когда готово.</div></div>
+</div>
+<script src="items.js"></script>
+<script src="g.js"></script>
+<script>
+// «Слепите вазу» — игра частного магазина. Ваза у каждого своя, ею и делятся.
+const cv = $('#cv'), cx2 = cv.getContext('2d'), stage = $('#stage');
+let W, H, DPR, CX, BASE, MAXH;
+const CLAY = '#B08968', GLAZES = [['Без глазури', CLAY], ['Молочная', '#E9E3D5'], ['Мох', '#7C9A6A'], ['Охра', '#C7772E'], ['Ночь', '#3B5876']];
+let state = 'idle', prof = [], curR = 62, target = 62, color = CLAY, spin = 0, spinV = 9, fallT = 0, last = 0, wob = 0, px = null, lift = 0, zoom = 1;
+
+function size() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR; CX = W / 2; BASE = H - 62; MAXH = Math.min(H - 150, 340);
+}
+function mix(hex, k) { // k<0 темнее, k>0 светлее
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k));
+  return 'rgb(' + c.join(',') + ')';
+}
+
+function drawWheel(x, t) {
+  x.fillStyle = '#3A332B'; x.beginPath(); x.ellipse(CX, BASE + 30, 60, 12, 0, 0, 7); x.fill(); x.fillRect(CX - 60, BASE + 8, 120, 22);
+  x.fillStyle = '#5A5045'; x.beginPath(); x.ellipse(CX, BASE + 12, 150, 27, 0, 0, 7); x.fill();
+  x.fillStyle = '#8C8172'; x.beginPath(); x.ellipse(CX, BASE + 4, 150, 27, 0, 0, 7); x.fill();
+  x.strokeStyle = 'rgba(58,51,43,.35)'; x.lineWidth = 2;
+  for (let i = 0; i < 9; i++) { const a = t + i * 0.7, c = Math.cos(a), s = Math.sin(a); if (s < 0) continue; x.beginPath(); x.moveTo(CX + c * 96, BASE + 4 + s * 17); x.lineTo(CX + c * 142, BASE + 4 + s * 25); x.stroke(); }
+}
+
+function drawVase(x, p, col, t, sy) {
+  const n = p.length; if (!n) return;
+  const sway = i => Math.sin(t * 2 + i * 0.045) * wob * (i / n);
+  x.save(); x.translate(0, BASE); x.scale(1, sy || 1); x.translate(0, -BASE);
+  x.beginPath(); x.moveTo(CX - p[0], BASE);
+  for (let i = 0; i < n; i++) x.lineTo(CX - p[i] + sway(i), BASE - i);
+  for (let i = n - 1; i >= 0; i--) x.lineTo(CX + p[i] + sway(i), BASE - i);
+  x.closePath();
+  const rm = Math.max.apply(null, p), g = x.createLinearGradient(CX - rm, 0, CX + rm, 0);
+  g.addColorStop(0, mix(col, -.42)); g.addColorStop(.22, mix(col, -.08)); g.addColorStop(.42, mix(col, .22)); g.addColorStop(.6, col); g.addColorStop(1, mix(col, -.5));
+  x.fillStyle = g; x.fill();
+  x.save(); x.clip();
+  x.globalAlpha = .1; x.strokeStyle = '#000'; x.lineWidth = 1; // следы пальцев: кольца, которые бегут при вращении
+  for (let i = (t * 26 % 9) | 0; i < n; i += 9) { x.beginPath(); x.moveTo(CX - p[i], BASE - i); x.lineTo(CX + p[i], BASE - i); x.stroke(); }
+  x.globalAlpha = .16; x.fillStyle = '#fff'; const hx = CX - rm * .34 + Math.sin(t * 3) * 3; x.fillRect(hx, BASE - n, rm * .13, n);
+  x.restore();
+  const top = p[n - 1], ty = BASE - n + 1, tx = CX + sway(n - 1);
+  x.fillStyle = mix(col, -.55); x.beginPath(); x.ellipse(tx, ty, top, Math.max(2, top * .2), 0, 0, 7); x.fill();
+  x.strokeStyle = mix(col, .25); x.lineWidth = 2.5; x.beginPath(); x.ellipse(tx, ty, top, Math.max(2, top * .2), 0, 0, 7); x.stroke();
+  x.restore();
+}
+
+function lump() { const p = []; for (let i = 0; i < 34; i++) p.push(74 * Math.sqrt(1 - Math.pow(i / 36, 2))); return p; }
+
+function frame(ts) {
+  const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; spin += spinV * dt;
+  if (state === 'grow') {
+    let add = 88 * dt; wob = Math.min(5, prof.length / 70);
+    while (add-- > 0 && state === 'grow') {
+      curR += (target - curR) * .085; prof.push(curR);
+      const n = prof.length, low = prof[Math.max(0, n - 16)];
+      if (n > 24 && Math.abs(curR - low) > 31) fall();          // слишком резкий изгиб
+      else if (n >= MAXH) finish();
+    }
+    if (prof.length % 24 < 2) hap();
+  }
+  if (state === 'done') spinV += (0.6 - spinV) * .03;
+  cx2.setTransform(DPR, 0, 0, DPR, 0, 0); cx2.clearRect(0, 0, W, H);
+  // Когда снизу выезжает панель итога, круг с вазой поднимается и, если надо, уменьшается: вазу должно быть видно целиком.
+  const pn = $('.panel'), needLift = pn ? pn.offsetHeight + 4 : 0, room = BASE - needLift - 24, tall = (prof.length || 34) + 44;
+  lift += (needLift - lift) * .12; zoom += ((pn ? Math.min(1, room / tall) : 1) - zoom) * .12;
+  cx2.translate(CX, BASE - lift); cx2.scale(zoom, zoom); cx2.translate(-CX, -BASE);
+  drawWheel(cx2, spin);
+  let sy = 1;
+  if (state === 'fall') { fallT += dt; sy = Math.max(.16, 1 - fallT * 2.6); wob = 9; if (fallT > .9 && !$('.panel')) fallen(); }
+  drawVase(cx2, state === 'idle' ? lump() : prof, color, spin, sy);
+  if (px !== null && state === 'grow') { cx2.fillStyle = 'rgba(228,71,43,.85)'; cx2.beginPath(); cx2.arc(px, BASE - prof.length, 7, 0, 7); cx2.fill(); }
+  requestAnimationFrame(frame);
+}
+
+function start(e) {
+  if (state !== 'idle') return; e.preventDefault();
+  state = 'grow'; prof = []; curR = 70; move(e); $('#tip').style.opacity = 0; hap();
+}
+function move(e) { const r = cv.getBoundingClientRect(); px = e.clientX - r.left; target = Math.max(15, Math.min(122, Math.abs(px - CX))); }
+function end() { if (state === 'grow') { if (prof.length < 26) { state = 'idle'; $('#tip').style.opacity = 1; $('#tip').textContent = 'Держите подольше: глина растёт, пока палец на экране.'; } else finish(); } }
+function fall() { state = 'fall'; fallT = 0; hap('bad'); }
+
+function fallen() {
+  const p = h('<div class="panel"><div class="ttl u">Ваза сложилась</div><div class="sub">Слишком резкий изгиб, стенка не выдержала. У Ани первые два года было так же.</div><button class="btn hot" id="again">Слепить заново</button></div>');
+  $('#app').appendChild(p); $('#again').onclick = reset;
+}
+function reset() { const p = $('.panel'); if (p) p.remove(); state = 'idle'; prof = []; color = CLAY; wob = 0; spinV = 9; $('#tip').style.opacity = 1; $('#tip').textContent = 'Зажмите глину и держите. Палец ближе к центру — ваза уже, дальше — шире.'; }
+
+function measure() {
+  const n = prof.length; let rough = 0, turns = 0, prev = 0;
+  for (let i = 8; i < n; i += 4) { const d = prof[i] - prof[i - 8]; rough += Math.abs(d); const s = Math.abs(d) < 2.2 ? 0 : Math.sign(d); if (s && prev && s !== prev) turns++; if (s) prev = s; }
+  const even = Math.max(3, Math.min(99, Math.round(100 - rough / (n / 4) * 7.5)));
+  const rm = Math.max.apply(null, prof), im = prof.indexOf(rm) / n, top = prof[n - 1], cm = Math.round(n / MAXH * 30 + 4);
+  let name = 'Кривая, зато своя';
+  if (n < 80) name = 'Пепельница с амбициями';
+  else if (turns >= 3) name = 'Пьяная башня';
+  else if (im > .2 && im < .75 && top < rm * .62) name = 'Пузатая радость';
+  else if (top > prof[10] * 1.3) name = 'Воронка для букета';
+  else if (even > 84) name = 'Строгая Марфа';
+  return { even, cm, name };
+}
+
+function finish() {
+  state = 'done'; hap('ok'); wob = 0; const m = measure();
+  const vases = [ITEMS.luna, ITEMS.reka, ITEMS.sad];
+  const p = h('<div class="panel"><div class="ttl u">«' + m.name + '»</div>' +
+    '<div class="sub">Высота ' + m.cm + ' см, ровность ' + m.even + ' %. ' + (m.even >= 80 ? 'За ровность выше 80 % мастерская даёт скидку 10 % на любую вазу.' : 'Аня держит 97 %. Но ей за это платят.') + '</div>' +
+    '<div class="glz"><span>Глазурь</span>' + GLAZES.map((g, i) => '<button title="' + g[0] + '" data-c="' + g[1] + '" style="background:' + g[1] + '"' + (i ? '' : ' class="on"') + '></button>').join('') + '</div>' +
+    '<button class="btn hot" id="send">Отправить вазу другу</button>' +
+    '<div class="row"><button class="btn ghost" id="again">Ещё раз</button><button class="btn ghost" id="anya">Вазы Ани</button></div></div>');
+  $('#app').appendChild(p);
+  if (m.even >= 80) confetti();
+  p.querySelectorAll('.glz button').forEach(b => b.onclick = () => { p.querySelectorAll('.glz button').forEach(o => o.classList.remove('on')); b.classList.add('on'); color = b.dataset.c; hap(); });
+  $('#again').onclick = reset;
+  $('#anya').onclick = () => { if (p.querySelector('.strip')) return; p.insertAdjacentHTML('beforeend', strip(vases)); p.querySelectorAll('.mini').forEach(x => x.onclick = () => toast('В настоящей игре откроется эта вещь в магазине «Глина».')); };
+  $('#send').onclick = () => picture(m).then(f => share('Слепил вазу «' + m.name + '», ровность ' + m.even + ' %. Слепишь ровнее?', f));
+}
+
+// Картинка для пересылки: ваза, её имя и подпись мастерской.
+function picture(m) {
+  return new Promise(res => {
+    const c = document.createElement('canvas'), S = 1080; c.width = S; c.height = S; const x = c.getContext('2d');
+    x.fillStyle = '#EFE7D8'; x.fillRect(0, 0, S, S);
+    const k = 2.05; x.save(); x.translate(S / 2 - CX * k, 800 - BASE * k); x.scale(k, k); drawWheel(x, 1); const w0 = wob; wob = 0; drawVase(x, prof, color, 1, 1); wob = w0; x.restore();
+    x.fillStyle = '#17140F'; x.font = '800 62px Unbounded, sans-serif'; x.fillText('«' + m.name + '»', 60, 120);
+    x.font = '500 36px "Golos Text", sans-serif'; x.fillStyle = '#5E574B'; x.fillText('Моя ваза. Ровность ' + m.even + ' %, высота ' + m.cm + ' см', 60, 178);
+    x.fillStyle = '#E4472B'; x.beginPath(); x.arc(72, 1010, 11, 0, 7); x.fill();
+    x.fillStyle = '#17140F'; x.font = '600 34px "Golos Text", sans-serif'; x.fillText('Глина · слепите свою за десять секунд', 98, 1022);
+    c.toBlob(b => res(b ? new File([b], 'vaza.png', { type: 'image/png' }) : null), 'image/png');
+  });
+}
+
+size(); addEventListener('resize', size);
+stage.addEventListener('pointerdown', start); stage.addEventListener('pointermove', e => { if (state === 'grow') move(e); });
+addEventListener('pointerup', end); addEventListener('pointercancel', end);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

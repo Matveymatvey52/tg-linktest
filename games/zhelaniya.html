@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Угадай, что я хочу — игра «Пассажа»</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="g.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top"><div class="brand"><i></i>Пассаж</div><div id="dots"></div></div>
+  <div class="q"><h1 id="h1">Что вам подарить?</h1><p id="hint">Пять пар. Выбирайте, что хочется больше. Потом друг попробует угадать.</p></div>
+  <div class="duel" id="duel"></div>
+</div>
+<script src="items.js"></script>
+<script src="g.js"></script>
+<script>
+// «Угадай, что я хочу» — игра от «Пассажа» к празднику.
+// Круг 1: человек выбирает пять желаний. Круг 2: друг по ссылке угадывает их и видит список с кнопкой «Подарить».
+// В прототипе оба круга проходит один человек; в настоящей игре выбор уходит другу готовым сообщением.
+const PAIRS = [['sergi', 'kolco'], ['piony', 'luna'], ['sviter', 'pletenka'], ['yantar', 'rosa'], ['voronka', 'utro']];
+const author = 'Маша'; // в прототипе имя одно; в игре — имя из Telegram, фразы без рода
+let wishes = [];
+
+async function round1() {
+  $('#dots').innerHTML = dots(PAIRS.length);
+  const box = $('#duel');
+  for (let i = 0; i < PAIRS.length; i++) {
+    const pair = PAIRS[i].map(k => ITEMS[k]);
+    setDot(i, 'cur');
+    const pick = await duel(box, pair[0], pair[1]);
+    box.querySelectorAll('.card').forEach((c, k) => c.classList.add(k === pick ? 'pick' : 'lose'));
+    wishes.push(pick);
+    setDot(i, 'ok');
+    await sleep(420);
+  }
+  shareScreen();
+}
+
+function shareScreen() {
+  const list = wishes.map((w, i) => ITEMS[PAIRS[i][w]]);
+  const s = h('<div class="screen">' +
+    '<div class="brand"><i></i>Пассаж</div>' +
+    '<div class="ttl" style="font-size:27px;margin-top:18px">Пять желаний загаданы</div>' +
+    '<div class="sub">Отправьте игру тому, кто будет дарить. Он попробует угадать, а в конце увидит ваш список.</div>' +
+    '<div class="chat"><div class="who">Так это придёт в чат</div><div class="bub">' +
+    '<div class="ph"><span style="background-image:url(' + img(ITEMS.sergi) + ')"></span><span style="background-image:url(' + img(ITEMS.kolco) + ')"></span></div>' +
+    '<div class="tx"><b>' + author + ' загадала пять желаний.</b> Угадаете хотя бы три?</div><div class="go">Угадать</div></div></div>' +
+    '<button class="btn hot" id="b-send">Отправить другу</button>' +
+    '<button class="btn ghost" id="b-demo">Сыграть за друга (показ)</button>' +
+    '<div class="strip-t">Ваш список — его видно только после игры</div>' + strip(list) +
+    '</div>');
+  $('#app').appendChild(s);
+  hap('ok');
+  $('#b-send').onclick = () => share(author + ' загадала пять желаний к Новому году. Угадаешь хотя бы три?');
+  $('#b-demo').onclick = () => { s.remove(); round2(); };
+  s.querySelector('.go').onclick = () => { s.remove(); round2(); };
+}
+
+async function round2() {
+  $('#h1').textContent = 'Что выбрала ' + author + '?';
+  $('#hint').textContent = 'Пять пар. Нажмите на то, что она загадала.';
+  $('#dots').innerHTML = dots(PAIRS.length);
+  const box = $('#duel');
+  let score = 0;
+  for (let i = 0; i < PAIRS.length; i++) {
+    const pair = PAIRS[i].map(k => ITEMS[k]);
+    setDot(i, 'cur');
+    const pick = await duel(box, pair[0], pair[1]);
+    const right = pick === wishes[i];
+    const cards = box.querySelectorAll('.card');
+    cards.forEach((c, k) => { c.classList.add('show', k === wishes[i] ? 'win' : 'lose'); c.disabled = true; });
+    if (!right) cards[pick].classList.add('miss');
+    hap(right ? 'ok' : 'bad');
+    if (right) score++;
+    setDot(i, right ? 'ok' : 'bad');
+    $('#hint').textContent = right ? 'Да, это оно.' : 'Нет, она хочет другое.';
+    await sleep(1250);
+  }
+  result(score);
+}
+
+function result(score) {
+  const list = wishes.map((w, i) => ITEMS[PAIRS[i][w]]);
+  const pct = score * 20;
+  const line = score >= 4 ? 'Вы знаете её лучше, чем она думает.' : score >= 2 ? 'Неплохо. Но с подарком лучше не рисковать — список ниже.' : 'Хорошо, что есть список.';
+  const s = h('<div class="screen">' +
+    '<div class="brand"><i></i>Пассаж</div>' +
+    '<div class="big">' + pct + '<small> %</small></div>' +
+    '<div class="ttl">Настолько вы знаете, чего хочет ' + author + '</div><div class="sub">' + line + '</div>' +
+    '<div class="strip-t">Её список желаний</div>' + strip(list, 'Подарить') +
+    '<button class="btn hot" id="b-gift" style="margin-top:16px">Подарить вещь из списка</button>' +
+    '<button class="btn ghost" id="b-mine">Загадать свои желания</button>' +
+    '<div class="note">Прототип: оба круга вы прошли сами. В настоящей игре второй круг проходит друг, а купленный подарок пропадает из списка для остальных.</div>' +
+    '</div>');
+  $('#app').appendChild(s);
+  if (score >= 4) confetti();
+  hap('ok');
+  const buy = () => toast('В настоящей игре откроется вещь в магазине. Адрес спросим у получателя, вам его знать не нужно.', 3800);
+  $('#b-gift').onclick = buy;
+  s.querySelectorAll('.mini').forEach(m => m.onclick = buy);
+  $('#b-mine').onclick = () => location.reload();
+}
+round1();
+</script>
+</body>
+</html>

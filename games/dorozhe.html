@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Что дороже? — игра «Пассажа»</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="g.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top"><div class="brand"><i></i>Пассаж</div><div id="dots"></div></div>
+  <div class="q"><h1>Что дороже?</h1><p id="hint">Нажмите на вещь. Семь пар, дальше — на время.</p></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="duel" id="duel"></div>
+</div>
+<script src="items.js"></script>
+<script src="g.js"></script>
+<script>
+// «Что дороже?» — игра от «Пассажа». Первая пара уже на экране: зашёл и играешь, без заставки.
+const PAIRS = [['varezhki', 'zerno'], ['utro', 'pastila'], ['piony', 'luna'], ['kolos', 'shoper'], ['sad', 'yantar'], ['sviter', 'kolco'], ['sergi', 'pletenka']];
+const TITLES = [
+  [7, 'Абсолютный нюх на цену', 'Семь из семи. Так угадывают те, кто сам что-то делает руками.'],
+  [5, 'Глаз намётан', 'Ручную работу от штамповки вы отличаете. Осталось проверить на друзьях.'],
+  [3, 'Половина наугад', 'Честный результат: цены у мастеров редко совпадают с ожиданиями.'],
+  [0, 'Щедрая душа', 'Вам всё кажется дешевле, чем есть. Продавцы таких любят.'],
+];
+let score = 0, seen = [];
+
+async function play() {
+  $('#dots').innerHTML = dots(PAIRS.length);
+  const box = $('#duel'), bar = $('#bar');
+  for (let i = 0; i < PAIRS.length; i++) {
+    const pair = shuffle(PAIRS[i].map(k => ITEMS[k]));
+    seen.push(...pair);
+    setDot(i, 'cur');
+    const pick = await duel(box, pair[0], pair[1], i ? 6 : 0, bar); // первая пара без таймера: человек только зашёл
+    bar.style.transition = 'none';
+    const win = pair[0].p > pair[1].p ? 0 : 1, right = pick === win;
+    const cards = box.querySelectorAll('.card');
+    cards.forEach((c, k) => { c.classList.add('show', k === win ? 'win' : 'lose'); countUp(c.querySelector('.price'), pair[k].p, 520); c.disabled = true; });
+    if (!right && pick >= 0) cards[pick].classList.add('miss');
+    hap(right ? 'ok' : 'bad');
+    if (right) score++;
+    setDot(i, right ? 'ok' : 'bad');
+    $('#hint').textContent = pick < 0 ? 'Время вышло. Смотрим цены.' : right ? ['Верно.', 'Да, эта.', 'Точно.', 'В цель.'][i % 4] + ' Разница ' + rub(Math.abs(pair[0].p - pair[1].p)) + '.' : 'Мимо. Разница ' + rub(Math.abs(pair[0].p - pair[1].p)) + '.';
+    await sleep(1500);
+  }
+  result();
+}
+
+function result() {
+  const t = TITLES.find(x => score >= x[0]);
+  const better = [4, 9, 21, 38, 57, 74, 88, 97][score]; // пример: в настоящей игре считается по всем сыгравшим
+  const s = h('<div class="screen">' +
+    '<div class="brand"><i></i>Пассаж</div>' +
+    '<div class="big">' + score + '<small> из 7</small></div>' +
+    '<div class="ttl">' + t[1] + '</div><div class="sub">' + t[2] + ' Вы точнее, чем ' + better + ' % игроков.</div>' +
+    '<button class="btn hot" id="b-share">Бросить вызов другу</button>' +
+    '<button class="btn ghost" id="b-points">Забрать 300 баллов</button>' +
+    '<div class="strip-t">Вещи из игры — в «Пассаже»</div>' + strip(seen) +
+    '<div class="grow"></div><button class="btn ghost" id="b-again" style="min-height:46px">Сыграть ещё раз</button>' +
+    '</div>');
+  $('#app').appendChild(s);
+  if (score >= 5) confetti();
+  hap('ok');
+  $('#b-share').onclick = () => share('Угадал цены ' + score + ' из 7 в «Пассаже». Спорим, у тебя меньше?');
+  $('#b-points').onclick = () => toast('В настоящей игре здесь открывается «Пассаж»: 300 баллов уже на счету, их можно потратить в любом магазине.', 3600);
+  s.querySelectorAll('.mini').forEach(m => m.onclick = () => toast('В настоящей игре откроется страница этой вещи в магазине «' + ITEMS[m.dataset.id].b.split(' · ')[0] + '».'));
+  $('#b-again').onclick = () => { s.remove(); score = 0; seen = []; $('#hint').textContent = 'Нажмите на вещь. Семь пар, дальше — на время.'; play(); };
+}
+play();
+</script>
+</body>
+</html>

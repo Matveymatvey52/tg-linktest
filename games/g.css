@@ -1,0 +1,83 @@
+/* Общие стили трёх игр-примеров «Пассажа» (05.12.2026). Телефон 390×760 — основной размер. */
+@font-face{font-family:'Unbounded';font-weight:400 900;font-display:swap;src:url(a/Unbounded-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-weight:400 900;font-display:swap;src:url(a/Unbounded-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026,U+20BD}
+@font-face{font-family:'Golos Text';font-weight:400 900;font-display:swap;src:url(a/GolosText-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-weight:400 900;font-display:swap;src:url(a/GolosText-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026}
+:root{--paper:#F3EDE2;--card:#FFFDF8;--ink:#17140F;--ink2:#5E574B;--line:#DDD3C2;--hot:#E4472B;--ok:#2F7D55;--gold:#C8962B;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Golos Text',-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:#E7DFD0;-webkit-font-smoothing:antialiased;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.app{position:relative;max-width:430px;height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:520px){body{display:flex;align-items:center;justify-content:center}.app{width:400px;height:min(780px,96dvh);border-radius:36px;box-shadow:0 30px 80px rgba(60,40,10,.22),0 0 0 10px #17140F}}
+.u{font-family:'Unbounded','Golos Text',sans-serif;font-weight:800;letter-spacing:-.02em}
+
+/* шапка */
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Unbounded';font-weight:700;font-size:13px;letter-spacing:.01em}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--hot)}
+.dots{display:flex;gap:5px}
+.dots b{width:16px;height:5px;border-radius:3px;background:var(--line);transition:background .3s}
+.dots b.ok{background:var(--ok)}.dots b.bad{background:var(--hot)}.dots b.cur{background:var(--ink)}
+.q{flex:none;padding:2px 18px 10px}
+.q h1{font-family:'Unbounded';font-weight:800;font-size:27px;line-height:1.06;letter-spacing:-.02em}
+.q p{font-size:14.5px;color:var(--ink2);margin-top:5px;line-height:1.35}
+.bar{flex:none;height:4px;margin:0 18px 10px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;border-radius:2px}
+
+/* пара карточек */
+.duel{flex:1;min-height:0;display:grid;grid-template-rows:1fr 1fr;gap:10px;padding:0 14px 14px;position:relative}
+.card{position:relative;display:block;width:100%;min-height:0;border-radius:24px;overflow:hidden;background:#ddd;text-align:left;transition:transform .18s var(--ease),box-shadow .3s,opacity .3s;box-shadow:0 2px 0 rgba(23,20,15,.06)}
+.card:active{transform:scale(.975)}
+.card .ph{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .6s var(--ease)}
+.card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,12,8,0) 45%,rgba(15,12,8,.72) 100%)}
+.card .meta{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;color:#fff}
+.card .meta b{display:block;font-family:'Unbounded';font-weight:700;font-size:17px;line-height:1.12}
+.card .meta i{display:block;font-style:normal;font-size:13.5px;opacity:.85;margin-top:3px}
+.card .price{position:absolute;right:12px;top:12px;z-index:3;background:var(--card);color:var(--ink);font-family:'Unbounded';font-weight:800;font-size:19px;padding:8px 13px;border-radius:14px;opacity:0;transform:translateY(-8px) scale(.9);transition:opacity .25s,transform .35s var(--ease)}
+.card.show .price{opacity:1;transform:none}
+.card.win{box-shadow:0 0 0 4px var(--ok)}.card.win .price{background:var(--ok);color:#fff}
+.card.lose{opacity:.62}
+.card.pick{box-shadow:0 0 0 4px var(--ink)}
+.card.miss{animation:shake .4s}
+.card .mark{position:absolute;left:12px;top:12px;z-index:3;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:11px;opacity:0;transition:opacity .25s}
+.card.show .mark{opacity:1}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+.vs{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,calc(-50% - 7px));width:46px;height:46px;border-radius:50%;background:var(--paper);display:flex;align-items:center;justify-content:center;font-family:'Unbounded';font-weight:800;font-size:11px;box-shadow:0 0 0 4px var(--paper)}
+.duel.in .card{animation:rise .5s var(--ease) both}.duel.in .card:nth-child(2){animation-delay:.07s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+
+/* экраны итога и переходов */
+.screen{position:absolute;inset:0;background:var(--paper);display:flex;flex-direction:column;padding:18px 18px 16px;overflow-y:auto;z-index:20;animation:fade .35s var(--ease) both}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}}
+.big{font-family:'Unbounded';font-weight:900;font-size:92px;line-height:.9;letter-spacing:-.04em;margin-top:8px}
+.big small{font-size:34px;font-weight:700;color:var(--ink2);letter-spacing:-.02em}
+.ttl{font-family:'Unbounded';font-weight:800;font-size:23px;line-height:1.1;margin-top:12px;letter-spacing:-.02em}
+.sub{font-size:15px;line-height:1.4;color:var(--ink2);margin-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:17px;background:var(--ink);color:#fff;font-weight:600;font-size:16px;margin-top:10px;padding:0 16px;transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.hot{background:var(--hot)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.strip-t{font-size:12.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin:20px 0 9px}
+.strip{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none;flex:none}
+.strip::-webkit-scrollbar{display:none}
+.mini{flex:none;width:132px;text-align:left}
+.mini .ph{display:block;height:132px;border-radius:16px;background-size:cover;background-position:center}
+.mini b{display:block;font-size:13.5px;font-weight:600;line-height:1.2;margin-top:7px;height:2.4em;overflow:hidden}
+.mini i{display:block;font-style:normal;font-family:'Unbounded';font-weight:700;font-size:13px;margin-top:3px}
+.mini u{display:block;text-decoration:none;font-size:12px;color:var(--ink2);margin-top:1px}
+.grow{flex:1}
+.note{font-size:12px;color:var(--ink2);line-height:1.35;margin-top:12px;text-align:center}
+.toast{position:absolute;left:18px;right:18px;bottom:18px;z-index:50;background:var(--ink);color:#fff;font-size:14px;line-height:1.35;padding:13px 16px;border-radius:16px;animation:fade .3s var(--ease) both}
+.fx{position:absolute;inset:0;z-index:30;pointer-events:none}
+
+/* сообщение в чате (как увидит друг) */
+.chat{background:#CFDCC6;border-radius:22px;padding:14px;margin-top:16px}
+.bub{background:#fff;border-radius:18px 18px 18px 6px;overflow:hidden;max-width:290px}
+.bub .ph{height:150px;background-size:cover;background-position:center;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.bub .ph span{background-size:cover;background-position:center}
+.bub .tx{padding:11px 13px 6px;font-size:14.5px;line-height:1.35}
+.bub .tx b{font-weight:600}
+.bub .go{margin:6px 8px 8px;height:38px;border-radius:11px;background:#E8F0FB;color:#2B6CC4;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center}
+.who{font-size:12.5px;color:#4C6A48;margin:0 0 7px 4px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
