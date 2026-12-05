@@ -1,0 +1,165 @@
+<!doctype html><html lang=ru><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Пассаж — игры прямо в сообщении</title><style>
+:root{--bg:#101114;--ink:#f2f2f5;--mut:#9a9aa3}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:72px;padding:40px}
+.side{max-width:380px}.side h1{font-size:40px;line-height:1.08;letter-spacing:-.02em;margin:0 0 18px}.side p{color:var(--mut);margin:0 0 12px}.side b{color:var(--ink)}
+.side .warn{border-left:3px solid #ffb340;padding-left:14px;color:#d9d9de}
+.phone{width:390px;height:844px;border-radius:56px;padding:12px;background:#000;box-shadow:0 0 0 2px #2a2a2e,0 40px 80px #0008;flex:none}
+.scr{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;
+background:linear-gradient(160deg,#86cfe9 0%,#74d3a6 48%,#cfe57c 100%)}
+.scr:before{content:"";position:absolute;inset:0;opacity:.18;background-image:radial-gradient(#fff 1.2px,transparent 1.4px);background-size:22px 22px;pointer-events:none}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:50px 14px 10px;background:#f7f7f7d9;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#000;border-bottom:.5px solid #0002}
+.top .bk{color:#007aff;font-size:17px;display:flex;align-items:center;gap:2px;flex:1}.top .bk svg{width:12px;height:20px}
+.top .nm{text-align:center;flex:2}.top .nm b{display:block;font-size:16px}.top .nm span{font-size:12.5px;color:#8a8a8e}
+.top .av{flex:1;display:flex;justify-content:flex-end}.top .av i{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ff7a45,#ff4d8d);color:#fff;font:700 17px/38px system-ui;text-align:center;font-style:normal}
+.feed{position:relative;z-index:1;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 10px 16px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.chip{align-self:center;background:#0003;color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;margin:4px 0 6px}
+.note{align-self:center;max-width:300px;text-align:center;background:#0003;color:#fff;font-size:13px;padding:7px 12px;border-radius:14px;margin-bottom:6px}
+.m{display:flex}.m.out{justify-content:flex-end}
+.bb{position:relative;max-width:78%;padding:7px 12px 8px;border-radius:18px;font-size:16px;line-height:1.3;color:#000;background:#fff;border-bottom-left-radius:6px}
+.out .bb{background:#e1ffc7;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
+.tm{float:right;margin:8px 0 -4px 10px;font-size:11.5px;color:#8a8a8e}.out .tm{color:#4fae4e}.tm i{font-style:normal}
+.w{margin-bottom:6px}.wb{position:relative;width:min(330px,calc(100vw - 60px));border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 1px 1px #0001;border-bottom-left-radius:6px}
+.wb iframe{display:block;width:100%;border:0;height:300px}
+.tm.on{position:absolute;right:8px;bottom:8px;float:none;margin:0;color:#fff;background:#0007;padding:1px 7px;border-radius:99px;pointer-events:none}
+.bar{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 10px 30px;background:#f7f7f7d9;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:.5px solid #0002}
+.bar .ic{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#8a8a8e}.bar .ic svg{width:24px;height:24px}
+.bar .in{flex:1;height:36px;border-radius:18px;border:.5px solid #0002;background:#fff;color:#a0a0a5;font-size:16px;display:flex;align-items:center;padding:0 14px}
+.toast{position:absolute;left:50%;top:110px;transform:translate(-50%,-20px);opacity:0;z-index:5;background:#000c;color:#fff;font-size:14px;padding:10px 14px;border-radius:14px;width:300px;text-align:center;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){.stage{padding:0;display:block}.side{display:none}.phone{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none}.scr{border-radius:0}.top{padding-top:max(12px,env(safe-area-inset-top))}.bar{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+</style></head><body><div class=stage>
+<div class=side><h1>Игры прямо в сообщении</h1>
+<p>Так выглядел бы «Пассаж» в Telegram, как в ролике Дурова от 10 ноября. Каждая игра и карточка товара — одно сообщение бота. Человек листает чат и играет, ничего не открывая.</p>
+<p>Всё на этой странице сделано по правилам виджетов Telegram: каждый виджет меньше 4 КБ, без интернета и без фото, только рисунок кодом.</p>
+<p class=warn><b>Это макет.</b> В обычном Telegram виджеты сейчас выключены: с 13 ноября сервер не принимает их ни от одного бота. Поставить игру прямо в пост канала нельзя было и до запрета.</p></div>
+<div class=phone><div class=scr>
+<div class=top><div class=bk><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" stroke="#007aff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Чаты</div>
+<div class=nm><b>Пассаж</b><span>бот</span></div><div class=av><i>П</i></div></div>
+<div class=feed id=feed><div class=chip>Сегодня</div><div class=note>Макет. Игры настоящие — нажимайте.</div>
+<div class="m in"><div class="bb">Мастерская «Глина» выставила новую вазу. Выберите глазурь и купите прямо здесь, ничего не открывая.<span class="tm">21:02</span></div></div>
+<div class="m in w"><div class="wb"><iframe scrolling="no" srcdoc="&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;html,body{margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent}&lt;/style&gt;&lt;script&gt;window.TelegramWidget={HapticFeedback:{impactOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate(8)}catch(e){}},notificationOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate([10,40,10])}catch(e){}}},openTelegramLink(u){parent.postMessage({tg:u},&#x27;*&#x27;)},onEvent(){}}&lt;/script&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0;font:15px/1.3 -apple-system,system-ui,sans-serif;background:#fff;color:#111;-webkit-user-select:none;user-select:none;position:relative}.ph{margin:8px 8px 0;border-radius:14px;height:196px;background:radial-gradient(120% 100% at 50% 15%,#f7f3ee,#e4dbcf);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}.tg{position:absolute;top:10px;left:10px;background:#fff;border-radius:99px;padding:5px 10px 5px 9px;font-size:12px;font-weight:600}.tg i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-right:6px;vertical-align:1px}.pr{position:absolute;top:10px;right:10px;background:#fff;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700}svg{width:118px;height:160px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.in{padding:10px 14px 0;display:flex;justify-content:space-between;gap:8px}.n{font-weight:700;font-size:17px}.s{color:#8a8a8e;font-size:13px;margin-top:3px}.s.p{color:#34a853}.r{font-size:13px;text-align:right;white-space:nowrap;color:#3c3c43}.d{display:flex;gap:7px;margin-top:7px;justify-content:flex-end}.d b{width:20px;height:20px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #0000;transition:box-shadow .2s}.d b.on{box-shadow:0 0 0 1.5px #111}button{margin:12px 8px 8px;width:calc(100% - 16px);height:48px;border:0;border-radius:13px;background:#2aabee;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;transition:background .3s,transform .15s}button:active{transform:scale(.97)}button.ok{background:#34c759}.sp{width:17px;height:17px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite}@keyframes r{to{transform:rotate(1turn)}}canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}&lt;/style&gt;&lt;div class=ph&gt;&lt;span class=tg&gt;&lt;i&gt;&lt;/i&gt;В наличии&lt;/span&gt;&lt;span class=pr&gt;4 200 ₽&lt;/span&gt;&lt;svg id=v viewBox=&quot;0 0 120 160&quot;&gt;&lt;defs&gt;&lt;linearGradient id=g x1=0 x2=1&gt;&lt;stop offset=0 stop-color=&quot;#000&quot; stop-opacity=&quot;.28&quot;/&gt;&lt;stop offset=&quot;.42&quot; stop-color=&quot;#fff&quot; stop-opacity=&quot;.3&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#000&quot; stop-opacity=&quot;.38&quot;/&gt;&lt;/linearGradient&gt;&lt;/defs&gt;&lt;ellipse cx=60 cy=153 rx=38 ry=5 fill=&quot;#0002&quot;/&gt;&lt;path id=b d=&quot;M44 8h32v6c0 10-6 16-6 26 0 8 26 22 26 60 0 30-16 50-36 50S24 130 24 100c0-38 26-52 26-60 0-10-6-16-6-26z&quot; fill=&quot;#7d8f69&quot;/&gt;&lt;path d=&quot;M44 8h32v6c0 10-6 16-6 26 0 8 26 22 26 60 0 30-16 50-36 50S24 130 24 100c0-38 26-52 26-60 0-10-6-16-6-26z&quot; fill=&quot;url(#g)&quot;/&gt;&lt;path d=&quot;M27 92c16 7 50 7 66 0&quot; stroke=&quot;#fff&quot; stroke-opacity=&quot;.25&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot;/&gt;&lt;ellipse cx=60 cy=9 rx=16 ry=2.6 fill=&quot;#0004&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;div class=in&gt;&lt;div&gt;&lt;div class=n&gt;Ваза «Луна»&lt;/div&gt;&lt;div class=s id=s&gt;Мастерская «Глина» · ручная работа&lt;/div&gt;&lt;/div&gt;&lt;div class=r&gt;★ 4,9 · 214&lt;div class=d id=d&gt;&lt;b style=&quot;background:#7d8f69&quot; class=on&gt;&lt;/b&gt;&lt;b style=&quot;background:#c0714f&quot;&gt;&lt;/b&gt;&lt;b style=&quot;background:#a9bccc&quot;&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;button id=k&gt;Купить за 4 200 ₽&lt;/button&gt;&lt;canvas id=c&gt;&lt;/canvas&gt;&lt;script&gt;
+const T=window.TelegramWidget,$=i=&gt;document.getElementById(i),k=$(&#x27;k&#x27;),c=$(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;);let st=0,P=[];
+const N=[&#x27;мох&#x27;,&#x27;терракота&#x27;,&#x27;лёд&#x27;];
+[...$(&#x27;d&#x27;).children].forEach((e,i)=&gt;e.onclick=()=&gt;{if(st)return;[...$(&#x27;d&#x27;).children].forEach(q=&gt;q.className=&#x27;&#x27;);e.className=&#x27;on&#x27;;$(&#x27;b&#x27;).setAttribute(&#x27;fill&#x27;,e.style.background);$(&#x27;v&#x27;).style.transform=&#x27;rotate(-8deg) scale(1.04)&#x27;;setTimeout(()=&gt;$(&#x27;v&#x27;).style.transform=&#x27;&#x27;,260);$(&#x27;s&#x27;).textContent=&#x27;Глазурь «&#x27;+N[i]+&#x27;» · ручная работа&#x27;;T&amp;&amp;T.HapticFeedback.impactOccurred(&#x27;light&#x27;)});
+k.onclick=()=&gt;{if(st==0){st=1;k.innerHTML=&#x27;&lt;span class=sp&gt;&lt;/span&gt;Подтверждаю…&#x27;;T&amp;&amp;T.HapticFeedback.impactOccurred(&#x27;medium&#x27;);setTimeout(()=&gt;{st=2;k.className=&#x27;ok&#x27;;k.innerHTML=&#x27;✓ Оплачено&#x27;;$(&#x27;s&#x27;).className=&#x27;s p&#x27;;$(&#x27;s&#x27;).textContent=&#x27;Оплачено ✓ · заказ № 4821 · отправка в чт&#x27;;T&amp;&amp;T.HapticFeedback.notificationOccurred(&#x27;success&#x27;);boom()},1300)}else if(st==2)T&amp;&amp;T.openTelegramLink(&#x27;https://t.me/BOTNAME?start=order_4821&#x27;)};
+function boom(){let d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;x.scale(d,d);let r=k.getBoundingClientRect();for(let i=0;i&lt;70;i++)P.push({x:r.left+r.width/2+(Math.random()-.5)*r.width*.6,y:r.top+10,vx:(Math.random()-.5)*7,vy:-3-Math.random()*7,s:3+Math.random()*4,c:[&#x27;#34c759&#x27;,&#x27;#2aabee&#x27;,&#x27;#ffcc00&#x27;,&#x27;#ff6482&#x27;,&#x27;#af52de&#x27;][i%5],a:Math.random()*6,f:70+Math.random()*30});(function f(){x.clearRect(0,0,w,h);P=P.filter(p=&gt;(p.x+=p.vx,p.y+=p.vy,p.vy+=.25,p.vx*=.98,p.a+=.2,p.f--,x.save(),x.translate(p.x,p.y),x.rotate(p.a),x.globalAlpha=Math.min(1,p.f/20),x.fillStyle=p.c,x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2),x.restore(),p.f&gt;0));if(P.length)requestAnimationFrame(f)})()}
+&lt;/script&gt;
+"></iframe><span class="tm on">21:02</span></div></div>
+<div class="m out"><div class="bb">Ого, прямо в сообщении 😮 А поиграть есть?<span class="tm">21:02 <i>✓✓</i></span></div></div>
+<div class="m in"><div class="bb">Есть. «Башня»: ставьте коробки ровно. Каждый этаж — 10 баллов на покупки.<span class="tm">21:03</span></div></div>
+<div class="m in w"><div class="wb"><iframe scrolling="no" srcdoc="&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;html,body{margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent}&lt;/style&gt;&lt;script&gt;window.TelegramWidget={HapticFeedback:{impactOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate(8)}catch(e){}},notificationOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate([10,40,10])}catch(e){}}},openTelegramLink(u){parent.postMessage({tg:u},&#x27;*&#x27;)},onEvent(){}}&lt;/script&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0;background:#140f2a;position:relative}canvas{display:block;width:100%;height:390px}#o{position:absolute;left:0;right:0;bottom:0;padding:16px 16px max(16px,env(safe-area-inset-bottom));text-align:center;color:#fff;display:none;background:linear-gradient(#140f2a00,#140f2a 30%)}#o b{display:block;font-size:26px;font-weight:800}#o span{color:#b9b3d6;font-size:14px}button{display:block;margin-top:12px;width:100%;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff4d8d,#a24dff)}#a{background:none;color:#b9b3d6;font-weight:400;padding:8px;margin-top:4px}&lt;/style&gt;&lt;canvas id=c&gt;&lt;/canvas&gt;&lt;div id=o&gt;&lt;b id=t&gt;&lt;/b&gt;&lt;span id=s&gt;&lt;/span&gt;&lt;button id=g&gt;Забрать баллы в «Пассаже»&lt;/button&gt;&lt;button id=a&gt;Ещё раз&lt;/button&gt;&lt;/div&gt;&lt;script&gt;
+const T=window.TelegramWidget,$=i=&gt;document.getElementById(i),c=$(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;),h=390,w=c.clientWidth||340,d=window.devicePixelRatio||1,k=w/300,H=20;
+c.width=w*d;c.height=h*d;x.scale(d,d);
+let B,m,n,over,cam,best=+localStorage.b||0,fx,D,last=0,by;
+const hap=a=&gt;T&amp;&amp;T.HapticFeedback.impactOccurred(a);
+function init(){B=[{x:0,y:0,w:100,d:100}];D=[];n=0;over=0;cam=0;fx=0;nx();$(&#x27;o&#x27;).style.display=&#x27;none&#x27;}
+function nx(){let t=B[n];m={x:t.x,y:t.y,w:t.w,d:t.d,p:-150,v:(1.7+n*.09)*(n%2?-1:1)};if(n%2)m.p=150}
+function P(X,Y,Z){return[w/2+(X-Y)*.72*k,by+(X+Y-100)*.4*k-Z*H*k]}
+function poly(a,f){x.beginPath();a.forEach((p,i)=&gt;i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=f;x.fill()}
+function box(b,z,i){let u=340-i*7,X=b.x,Y=b.y,X2=X+b.w,Y2=Y+b.d,a=P(X,Y,z+1),e=P(X2,Y,z+1),f=P(X2,Y2,z+1),g=P(X,Y2,z+1);
+poly([g,f,P(X2,Y2,z),P(X,Y2,z)],`hsl(${u},75%,46%)`);poly([e,f,P(X2,Y2,z),P(X2,Y,z)],`hsl(${u},70%,36%)`);poly([a,e,f,g],`hsl(${u},90%,${fx&gt;0&amp;&amp;i==n?80:63}%)`)}
+function draw(ts){let dt=Math.min(40,ts-last||16)/16;last=ts;
+cam+=((Math.max(0,n-3))*H*k-cam)*.12*dt;by=h*.66+cam;
+let G=x.createLinearGradient(0,0,0,h);G.addColorStop(0,&#x27;#2a1d5c&#x27;);G.addColorStop(1,&#x27;#140f2a&#x27;);x.fillStyle=G;x.fillRect(0,0,w,h);
+for(let i=Math.max(0,n-13);i&lt;=n;i++)box(B[i],i,i);
+D=D.filter(q=&gt;(q.z-=.35*dt,q.f-=dt,box(q,q.z,q.i),q.f&gt;0));
+if(!over){m.p+=m.v*dt;if(m.p&gt;150||m.p&lt;-150)m.v=-m.v;let b={x:m.x,y:m.y,w:m.w,d:m.d};n%2?b.y+=m.p:b.x+=m.p;box(b,n+1,n+1)}
+if(fx&gt;0)fx-=dt;
+x.fillStyle=&#x27;#fff&#x27;;x.textAlign=&#x27;center&#x27;;x.font=&#x27;800 52px system-ui&#x27;;x.fillText(n,w/2,64);
+if(fx&gt;0){x.font=&#x27;700 13px system-ui&#x27;;x.fillStyle=&#x27;#ffd24d&#x27;;x.fillText(&#x27;ИДЕАЛЬНО&#x27;,w/2,86)}
+if(!over){x.font=&#x27;13px system-ui&#x27;;x.fillStyle=&#x27;#8f88b5&#x27;;x.fillText(n?&#x27;рекорд &#x27;+best:&#x27;Нажмите, чтобы поставить коробку&#x27;,w/2,h-14)}
+requestAnimationFrame(draw)}
+c.onclick=()=&gt;{if(over)return;let t=B[n],p=m.p,ax=n%2?&#x27;y&#x27;:&#x27;x&#x27;,sz=n%2?&#x27;d&#x27;:&#x27;w&#x27;,s=t[sz]-Math.abs(p),b={x:t.x,y:t.y,w:t.w,d:t.d};
+if(s&lt;=0){over=1;hap(&#x27;heavy&#x27;);if(n&gt;best)localStorage.b=best=n;$(&#x27;t&#x27;).textContent=n+&#x27; &#x27;+(n%10==1&amp;&amp;n!=11?&#x27;этаж&#x27;:n%10&gt;1&amp;&amp;n%10&lt;5&amp;&amp;(n&lt;10||n&gt;20)?&#x27;этажа&#x27;:&#x27;этажей&#x27;);$(&#x27;s&#x27;).textContent=&#x27;= &#x27;+n*10+&#x27; баллов на покупки. Рекорд &#x27;+best;$(&#x27;o&#x27;).style.display=&#x27;block&#x27;;return}
+if(Math.abs(p)&lt;5){fx=30;hap(&#x27;medium&#x27;)}else{b[sz]=s;if(p&gt;0)b[ax]+=p;let q={x:t.x,y:t.y,w:t.w,d:t.d,z:n+1,i:n+1,f:40};q[sz]=Math.abs(p);q[ax]=p&gt;0?t[ax]+t[sz]:t[ax]+p;D.push(q);hap(&#x27;light&#x27;)}
+B.push(b);n++;nx()};
+$(&#x27;a&#x27;).onclick=init;$(&#x27;g&#x27;).onclick=()=&gt;T&amp;&amp;T.openTelegramLink(&#x27;https://t.me/BOTNAME?start=tower_&#x27;+n);
+init();requestAnimationFrame(draw)
+&lt;/script&gt;
+"></iframe><span class="tm on">21:03</span></div></div>
+<div class="m in"><div class="bb">«Цена падает»: жмите «Беру», пока цена не сгорела. Три попытки.<span class="tm">21:03</span></div></div>
+<div class="m in w"><div class="wb"><iframe scrolling="no" srcdoc="&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;html,body{margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent}&lt;/style&gt;&lt;script&gt;window.TelegramWidget={HapticFeedback:{impactOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate(8)}catch(e){}},notificationOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate([10,40,10])}catch(e){}}},openTelegramLink(u){parent.postMessage({tg:u},&#x27;*&#x27;)},onEvent(){}}&lt;/script&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0;padding:18px 16px max(16px,env(safe-area-inset-bottom));background:#101014;color:#fff;text-align:center;transition:background .2s}.h{color:#8d8d99;font-size:13px;letter-spacing:.04em}.n{font-size:17px;font-weight:600;margin-top:4px}#p{font:800 64px/1.1 system-ui;font-variant-numeric:tabular-nums;margin:18px 0 2px;letter-spacing:-.03em}#d{font-size:15px;color:#8d8d99;height:22px}#d b{color:#3ddc84}.f{height:6px;border-radius:3px;background:#26262e;margin:18px 0;overflow:hidden}#f{height:6px;width:0;background:linear-gradient(90deg,#3ddc84,#ffd24d,#ff4d4d)}button{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:800;color:#101014;background:#fff}button:active{transform:scale(.97)}#m{font-size:13px;color:#8d8d99;margin-top:12px;min-height:34px}.k{animation:k .4s}@keyframes k{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}&lt;/style&gt;&lt;div id=w&gt;&lt;div class=h&gt;ЦЕНА ПАДАЕТ · ПОПЫТКА &lt;span id=l&gt;1&lt;/span&gt; ИЗ 3&lt;/div&gt;&lt;div class=n&gt;Ваза «Мох» · мастерская «Глина»&lt;/div&gt;&lt;div id=p&gt;&lt;/div&gt;&lt;div id=d&gt;&lt;/div&gt;&lt;div class=f&gt;&lt;div id=f&gt;&lt;/div&gt;&lt;/div&gt;&lt;button id=b&gt;Старт&lt;/button&gt;&lt;div id=m&gt;Цена будет падать. Жмите «Беру», пока она не сгорела.&lt;/div&gt;&lt;/div&gt;&lt;script&gt;
+const T=window.TelegramWidget,$=i=&gt;document.getElementById(i),F=3900,R=n=&gt;Math.round(n/10)*10,S=n=&gt;R(n).toLocaleString(&#x27;ru-RU&#x27;)+&#x27; ₽&#x27;;
+let st=0,t0,cr,dc=0,live=1,won=0;
+const hap=a=&gt;T&amp;&amp;T.HapticFeedback[a==&#x27;e&#x27;?&#x27;notificationOccurred&#x27;:&#x27;impactOccurred&#x27;](a==&#x27;e&#x27;?&#x27;error&#x27;:a);
+function show(){$(&#x27;p&#x27;).textContent=S(F*(1-dc/100));$(&#x27;d&#x27;).innerHTML=dc&gt;=1?&#x27;было &#x27;+S(F)+&#x27; · &lt;b&gt;−&#x27;+Math.floor(dc)+&#x27; %&lt;/b&gt;&#x27;:&#x27;&#x27;;$(&#x27;f&#x27;).style.width=Math.min(100,dc/.6)+&#x27;%&#x27;;document.body.style.background=st==1?`hsl(${Math.max(0,150-dc*3.2)},45%,${9+dc/7}%)`:&#x27;#101014&#x27;}
+function tick(ts){if(st!=1)return;if(!t0)t0=ts;let s=(ts-t0)/1e3;dc=60*(1-Math.exp(-s/3.2));
+if(dc&gt;=cr){st=0;dc=0;hap(&#x27;e&#x27;);$(&#x27;w&#x27;).className=&#x27;k&#x27;;setTimeout(()=&gt;$(&#x27;w&#x27;).className=&#x27;&#x27;,450);show();$(&#x27;p&#x27;).textContent=&#x27;Сгорела&#x27;;
+if(live==3){won=5;dc=5;st=2;show();$(&#x27;b&#x27;).textContent=&#x27;Купить за &#x27;+S(F*.95);$(&#x27;m&#x27;).textContent=&#x27;Три раза сгорела. Держите утешительные −5 %, цена ждёт 15 минут.&#x27;}
+else{live++;$(&#x27;l&#x27;).textContent=live;$(&#x27;b&#x27;).textContent=&#x27;Ещё попытка&#x27;;$(&#x27;m&#x27;).textContent=&#x27;Упала бы до −&#x27;+Math.floor(cr)+&#x27; % и сгорела. Жадность наказуема.&#x27;}return}
+show();requestAnimationFrame(tick)}
+$(&#x27;b&#x27;).onclick=()=&gt;{if(st==0){cr=Math.min(58,(live&lt;2?26:11)-Math.log(1-Math.random())*15);t0=0;dc=0;st=1;$(&#x27;b&#x27;).textContent=&#x27;Беру!&#x27;;$(&#x27;m&#x27;).textContent=&#x27;&#x27;;hap(&#x27;light&#x27;);requestAnimationFrame(tick)}
+else if(st==1){st=2;won=Math.floor(dc);hap(&#x27;heavy&#x27;);show();$(&#x27;b&#x27;).textContent=&#x27;Купить за &#x27;+S(F*(1-dc/100));$(&#x27;b&#x27;).style.background=&#x27;#3ddc84&#x27;;$(&#x27;m&#x27;).textContent=&#x27;Ваша цена держится 15 минут. А сгорела бы на −&#x27;+Math.floor(cr)+&#x27; %.&#x27;}
+else T&amp;&amp;T.openTelegramLink(&#x27;https://t.me/BOTNAME?start=price_&#x27;+won)};
+show()
+&lt;/script&gt;
+"></iframe><span class="tm on">21:03</span></div></div>
+<div class="m in"><div class="bb">«Лови подарки»: 20 секунд, хлопушки не ловить.<span class="tm">21:04</span></div></div>
+<div class="m in w"><div class="wb"><iframe scrolling="no" srcdoc="&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;html,body{margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent}&lt;/style&gt;&lt;script&gt;window.TelegramWidget={HapticFeedback:{impactOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate(8)}catch(e){}},notificationOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate([10,40,10])}catch(e){}}},openTelegramLink(u){parent.postMessage({tg:u},&#x27;*&#x27;)},onEvent(){}}&lt;/script&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0;background:#0e1626;position:relative}canvas{display:block;width:100%;height:390px;touch-action:pan-y}#o{position:absolute;left:0;right:0;bottom:0;top:0;padding:120px 16px 0;text-align:center;color:#fff;background:#0e1626e6}#o b{display:block;font-size:26px;font-weight:800}#o span{color:#9fb0cc;font-size:14px}button{display:block;margin-top:14px;width:100%;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:700;color:#0e1626;background:#ffd24d}#a{background:none;color:#9fb0cc;font-weight:400;padding:8px;margin-top:4px}&lt;/style&gt;&lt;canvas id=c&gt;&lt;/canvas&gt;&lt;div id=o&gt;&lt;b id=t&gt;Ловите подарки&lt;/b&gt;&lt;span id=s&gt;Водите пальцем влево и вправо. Хлопушки не ловить. 20 секунд.&lt;/span&gt;&lt;button id=g&gt;Играть&lt;/button&gt;&lt;button id=a&gt;&lt;/button&gt;&lt;/div&gt;&lt;script&gt;
+const T=window.TelegramWidget,$=i=&gt;document.getElementById(i),c=$(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;),h=390,w=c.clientWidth||340,d=window.devicePixelRatio||1,E=[&#x27;🎁&#x27;,&#x27;🕯️&#x27;,&#x27;🧶&#x27;,&#x27;🏺&#x27;,&#x27;🧦&#x27;,&#x27;🧨&#x27;];
+c.width=w*d;c.height=h*d;x.scale(d,d);
+let px=w/2,tx=w/2,I=[],sc=0,tl=0,run=0,last=0,sp=0,fl=0,done=0;
+const hap=a=&gt;T&amp;&amp;T.HapticFeedback.impactOccurred(a);
+c.onpointermove=c.onpointerdown=e=&gt;{tx=Math.max(34,Math.min(w-34,e.offsetX))};
+function draw(ts){let dt=Math.min(40,ts-last||16)/16;last=ts;
+let G=x.createLinearGradient(0,0,0,h);G.addColorStop(0,fl&gt;0?&#x27;#5c1d2a&#x27;:&#x27;#1b2a4a&#x27;);G.addColorStop(1,&#x27;#0e1626&#x27;);x.fillStyle=G;x.fillRect(0,0,w,h);
+if(fl&gt;0)fl-=dt;px+=(tx-px)*.35*dt;
+if(run){tl-=dt/60;sp-=dt;if(sp&lt;=0){sp=26-Math.min(14,(20-tl)*.8);I.push({x:24+Math.random()*(w-48),y:-20,v:2.6+(20-tl)*.16+Math.random(),e:Math.random()&lt;.22?5:Math.floor(Math.random()*5)})}
+if(tl&lt;=0){run=0;done=1;I=[];$(&#x27;t&#x27;).textContent=sc+&#x27; подарков&#x27;;$(&#x27;s&#x27;).textContent=&#x27;= &#x27;+sc*10+&#x27; баллов на покупки в «Пассаже»&#x27;;$(&#x27;g&#x27;).textContent=&#x27;Забрать баллы&#x27;;$(&#x27;a&#x27;).textContent=&#x27;Ещё раз&#x27;;$(&#x27;o&#x27;).style.display=&#x27;block&#x27;}}
+x.font=&#x27;30px system-ui&#x27;;x.textAlign=&#x27;center&#x27;;
+I=I.filter(q=&gt;{q.y+=q.v*dt;x.fillText(E[q.e],q.x,q.y);
+if(q.y&gt;h-70&amp;&amp;q.y&lt;h-36&amp;&amp;Math.abs(q.x-px)&lt;40){if(q.e==5){sc=Math.max(0,sc-3);fl=14;hap(&#x27;heavy&#x27;)}else{sc++;hap(&#x27;light&#x27;)}return 0}return q.y&lt;h+30});
+x.fillStyle=&#x27;#ffd24d&#x27;;x.beginPath();x.roundRect(px-36,h-62,72,34,9);x.fill();x.fillStyle=&#x27;#e0a800&#x27;;x.fillRect(px-36,h-62,72,7);
+x.fillStyle=&#x27;#0e1626&#x27;;x.font=&#x27;800 11px system-ui&#x27;;x.fillText(&#x27;ПАССАЖ&#x27;,px,h-37);
+x.fillStyle=&#x27;#fff&#x27;;x.font=&#x27;800 34px system-ui&#x27;;x.textAlign=&#x27;left&#x27;;x.fillText(sc,16,44);
+x.fillStyle=&#x27;#26385e&#x27;;x.fillRect(w-116,24,100,6);x.fillStyle=&#x27;#ffd24d&#x27;;x.fillRect(w-116,24,Math.max(0,tl*5),6);
+requestAnimationFrame(draw)}
+function go(){sc=0;tl=20;I=[];run=1;done=0;$(&#x27;o&#x27;).style.display=&#x27;none&#x27;}
+$(&#x27;g&#x27;).onclick=()=&gt;done?T&amp;&amp;T.openTelegramLink(&#x27;https://t.me/BOTNAME?start=gifts_&#x27;+sc):go();$(&#x27;a&#x27;).onclick=go;
+requestAnimationFrame(draw)
+&lt;/script&gt;
+"></iframe><span class="tm on">21:04</span></div></div>
+<div class="m in"><div class="bb">Арканоид «Пассажа»: золотые кирпичи прибавляют скидку.<span class="tm">21:04</span></div></div>
+<div class="m in w"><div class="wb"><iframe scrolling="no" srcdoc="&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;html,body{margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent}&lt;/style&gt;&lt;script&gt;window.TelegramWidget={HapticFeedback:{impactOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate(8)}catch(e){}},notificationOccurred(){try{navigator.vibrate&amp;&amp;navigator.vibrate([10,40,10])}catch(e){}}},openTelegramLink(u){parent.postMessage({tg:u},&#x27;*&#x27;)},onEvent(){}}&lt;/script&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0;background:#0b0d1f;position:relative;font-family:-apple-system,system-ui,sans-serif}canvas{display:block;width:100%;height:400px;touch-action:pan-y}#o{position:absolute;left:0;right:0;bottom:0;top:0;padding:150px 16px 0;text-align:center;color:#fff;background:#0b0d1fd9}#o b{display:block;font-size:26px;font-weight:800}#o span{color:#a3a8d6;font-size:14px;display:block;margin-top:4px}button{display:block;margin-top:16px;width:100%;border:0;border-radius:14px;padding:13px;font:700 16px -apple-system,system-ui,sans-serif;color:#0b0d1f;background:#7fdcff}#a{background:none;color:#a3a8d6;font-weight:400;padding:8px;margin-top:4px}&lt;/style&gt;&lt;canvas id=c&gt;&lt;/canvas&gt;&lt;div id=o&gt;&lt;b id=t&gt;Арканоид «Пассажа»&lt;/b&gt;&lt;span id=s&gt;Ведите пальцем влево-вправо. Золотые кирпичи — +2 % скидки.&lt;/span&gt;&lt;button id=g&gt;Играть&lt;/button&gt;&lt;button id=a&gt;&lt;/button&gt;&lt;/div&gt;&lt;script&gt;
+const T=window.TelegramWidget,$=i=&gt;document.getElementById(i),c=$(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;),h=400,w=c.clientWidth||340,d=devicePixelRatio||1,C=7,R=6,bw=(w-24-(C-1)*4)/C,bh=12,H=[&#x27;#ff4d8d&#x27;,&#x27;#ff7a45&#x27;,&#x27;#ffc53d&#x27;,&#x27;#5ce08a&#x27;,&#x27;#3cc9f5&#x27;,&#x27;#8f7bff&#x27;];
+c.width=w*d;c.height=h*d;x.scale(d,d);
+let B,b,px=w/2,tx=w/2,sc,lives,run=0,done=0,disc,last=0,P=[],sp;
+const hap=a=&gt;T&amp;&amp;T.HapticFeedback.impactOccurred(a),pw=74;
+c.onpointermove=c.onpointerdown=e=&gt;{tx=Math.max(pw/2,Math.min(w-pw/2,e.offsetX))};
+function serve(){b={x:px,y:h-52,vx:2.1*(Math.random()&lt;.5?-1:1),vy:-3.7}}
+function go(){B=[];for(let r=0;r&lt;R;r++)for(let k=0;k&lt;C;k++)B.push({x:12+k*(bw+4),y:70+r*(bh+6),c:H[r],g:Math.random()&lt;.1});sc=0;lives=3;disc=0;sp=1;serve();run=1;done=0;$(&#x27;o&#x27;).style.display=&#x27;none&#x27;}
+function end(win){run=0;done=1;$(&#x27;t&#x27;).textContent=win?&#x27;Все кирпичи!&#x27;:sc.toLocaleString(&#x27;ru-RU&#x27;)+&#x27; очков&#x27;;$(&#x27;s&#x27;).textContent=&#x27;Скидка &#x27;+(5+disc)+&#x27; % на первую покупку в «Пассаже»&#x27;;$(&#x27;g&#x27;).textContent=&#x27;Забрать скидку&#x27;;$(&#x27;a&#x27;).textContent=&#x27;Ещё раз&#x27;;$(&#x27;o&#x27;).style.display=&#x27;block&#x27;;hap(&#x27;heavy&#x27;)}
+function draw(ts){let dt=Math.min(40,ts-last||16)/16;last=ts;
+let G=x.createLinearGradient(0,0,0,h);G.addColorStop(0,&#x27;#1a1f45&#x27;);G.addColorStop(1,&#x27;#0b0d1f&#x27;);x.fillStyle=G;x.fillRect(0,0,w,h);
+px+=(tx-px)*.4*dt;
+if(run){for(let s=0;s&lt;3;s++){b.x+=b.vx*dt/3*sp;b.y+=b.vy*dt/3*sp;
+if(b.x&lt;6||b.x&gt;w-6){b.vx=-b.vx;b.x=Math.max(6,Math.min(w-6,b.x))}if(b.y&lt;6){b.vy=Math.abs(b.vy)}
+if(b.vy&gt;0&amp;&amp;b.y&gt;h-40&amp;&amp;b.y&lt;h-28&amp;&amp;Math.abs(b.x-px)&lt;pw/2+5){b.vy=-Math.abs(b.vy);b.vx=(b.x-px)/(pw/2)*4.2;hap(&#x27;light&#x27;)}
+for(const q of B)if(!q.d&amp;&amp;b.x&gt;q.x-4&amp;&amp;b.x&lt;q.x+bw+4&amp;&amp;b.y&gt;q.y-4&amp;&amp;b.y&lt;q.y+bh+4){q.d=1;b.vy=-b.vy;sc+=q.g?500:100;if(q.g)disc+=2;sp=Math.min(1.6,sp+.012);hap(q.g?&#x27;medium&#x27;:&#x27;light&#x27;);for(let i=0;i&lt;10;i++)P.push({x:q.x+bw/2,y:q.y+bh/2,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,c:q.g?&#x27;#ffd24d&#x27;:q.c,f:24});break}}
+if(b.y&gt;h+8){lives--;hap(&#x27;heavy&#x27;);lives?serve():end(0)}if(B.every(q=&gt;q.d))end(1)}
+for(const q of B)if(!q.d){x.fillStyle=q.g?&#x27;#ffd24d&#x27;:q.c;x.shadowColor=x.fillStyle;x.shadowBlur=q.g?14:6;x.beginPath();x.roundRect(q.x,q.y,bw,bh,4);x.fill();if(q.g){x.shadowBlur=0;x.fillStyle=&#x27;#7a5200&#x27;;x.font=&#x27;800 10px system-ui&#x27;;x.textAlign=&#x27;center&#x27;;x.fillText(&#x27;%&#x27;,q.x+bw/2,q.y+bh-2.5)}}
+x.shadowBlur=0;P=P.filter(p=&gt;(p.x+=p.vx*dt,p.y+=p.vy*dt,p.f-=dt,x.globalAlpha=Math.max(0,p.f/24),x.fillStyle=p.c,x.fillRect(p.x,p.y,3,3),x.globalAlpha=1,p.f&gt;0));
+x.fillStyle=&#x27;#7fdcff&#x27;;x.shadowColor=&#x27;#7fdcff&#x27;;x.shadowBlur=18;x.beginPath();x.roundRect(px-pw/2,h-34,pw,8,4);x.fill();
+if(run){x.fillStyle=&#x27;#fff&#x27;;x.shadowColor=&#x27;#fff&#x27;;x.shadowBlur=12;x.beginPath();x.arc(b.x,b.y,5,0,7);x.fill()}x.shadowBlur=0;
+x.textAlign=&#x27;left&#x27;;x.fillStyle=&#x27;#a3a8d6&#x27;;x.font=&#x27;600 10px system-ui&#x27;;x.fillText(&#x27;ОЧКИ&#x27;,14,24);x.fillStyle=&#x27;#fff&#x27;;x.font=&#x27;800 22px system-ui&#x27;;x.fillText((sc||0).toLocaleString(&#x27;ru-RU&#x27;),14,48);
+x.textAlign=&#x27;right&#x27;;x.fillStyle=&#x27;#a3a8d6&#x27;;x.font=&#x27;600 10px system-ui&#x27;;x.fillText(&#x27;СКИДКА&#x27;,w-14,24);x.fillStyle=&#x27;#ffd24d&#x27;;x.font=&#x27;800 22px system-ui&#x27;;x.fillText((5+(disc||0))+&#x27; %&#x27;,w-14,48);
+for(let i=0;i&lt;3;i++){x.fillStyle=i&lt;lives?&#x27;#ff4d8d&#x27;:&#x27;#2b2f5a&#x27;;x.beginPath();x.arc(w/2-12+i*12,40,3.5,0,7);x.fill()}
+requestAnimationFrame(draw)}
+$(&#x27;g&#x27;).onclick=()=&gt;done?T&amp;&amp;T.openTelegramLink(&#x27;https://t.me/BOTNAME?start=ark_&#x27;+(5+disc)):go();$(&#x27;a&#x27;).onclick=go;
+B=[];requestAnimationFrame(draw)
+&lt;/script&gt;
+"></iframe><span class="tm on">21:04</span></div></div>
+</div>
+<div class=bar><span class=ic><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/></svg></span>
+<div class=in>Сообщение</div><span class=ic><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></div>
+<div class=toast id=toast></div>
+</div></div></div>
+<script>
+const W={order:'Откроется заказ в боте «Пассаж»',tower:'Бот «Пассаж» начислит баллы за башню',price:'Бот «Пассаж» закрепит вашу цену на 15 минут',gifts:'Бот «Пассаж» начислит баллы за подарки',ark:'Бот «Пассаж» выдаст скидку'};
+let tt;addEventListener('message',e=>{const u=e.data&&e.data.tg;if(!u)return;const k=(u.split('start=')[1]||'').split('_')[0];const t=document.getElementById('toast');t.textContent=(W[k]||'Откроется бот «Пассаж»')+' — в настоящем Telegram сразу откроется чат.';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)});
+function fit(f){try{const b=f.contentDocument.body;f.style.height=Math.max(b.scrollHeight,b.offsetHeight)+'px'}catch(e){}}
+document.querySelectorAll('iframe').forEach(f=>{f.addEventListener('load',()=>{fit(f);setTimeout(()=>fit(f),300)})});
+</script></body></html>
